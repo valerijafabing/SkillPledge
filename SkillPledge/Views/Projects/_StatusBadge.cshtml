@@ -1,0 +1,14 @@
+@model ProjectStatus
+
+@switch (Model)
+{
+    case ProjectStatus.Open:
+        <span class="badge text-bg-success">Open</span>
+        break;
+    case ProjectStatus.InProgress:
+        <span class="badge text-bg-primary">In progress</span>
+        break;
+    case ProjectStatus.Completed:
+        <span class="badge text-bg-secondary">Completed</span>
+        break;
+}
