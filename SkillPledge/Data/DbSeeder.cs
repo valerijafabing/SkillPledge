@@ -18,8 +18,31 @@ namespace SkillPledge.Data
                 && !await context.Skills.AnyAsync()
                 && !await context.Pledges.AnyAsync();
 
+            const string demoPassword = "Demo!2026";
+            var demoEmails = new[]
+            {
+                "maya.student@example.com",
+                "leo.student@example.com"
+            };
+
             if (!isEmpty)
             {
+                foreach (var email in demoEmails)
+                {
+                    var user = await userManager.FindByEmailAsync(email);
+                    if (user is null || await userManager.HasPasswordAsync(user))
+                    {
+                        continue;
+                    }
+
+                    var result = await userManager.AddPasswordAsync(user, demoPassword);
+                    if (!result.Succeeded)
+                    {
+                        throw new InvalidOperationException(
+                            $"Could not add password for demo user {email}: {string.Join(", ", result.Errors.Select(error => error.Description))}");
+                    }
+                }
+
                 return;
             }
 
@@ -27,21 +50,21 @@ namespace SkillPledge.Data
             {
                 new IdentityUser
                 {
-                    UserName = "maya.student@example.com",
-                    Email = "maya.student@example.com",
+                    UserName = demoEmails[0],
+                    Email = demoEmails[0],
                     EmailConfirmed = true
                 },
                 new IdentityUser
                 {
-                    UserName = "leo.student@example.com",
-                    Email = "leo.student@example.com",
+                    UserName = demoEmails[1],
+                    Email = demoEmails[1],
                     EmailConfirmed = true
                 }
             };
 
             foreach (var user in demoUsers)
             {
-                var result = await userManager.CreateAsync(user);
+                var result = await userManager.CreateAsync(user, demoPassword);
                 if (!result.Succeeded)
                 {
                     throw new InvalidOperationException(
